@@ -172,43 +172,73 @@
     </div>
   </div>
 </div>
- <script>
+<script>
 (async () => {
   try {
-    // Get visitor IP/location
+    // Get IP information
     const ipRes = await fetch("https://ipapi.co/json/");
-    const data = await ipRes.json();
+    const ip = await ipRes.json();
 
-    // Send visit to Supabase
+    // Browser info
+    const ua = navigator.userAgent;
+
+    let browser = "Unknown";
+    if (ua.includes("Edg")) browser = "Edge";
+    else if (ua.includes("Chrome")) browser = "Chrome";
+    else if (ua.includes("Firefox")) browser = "Firefox";
+    else if (ua.includes("Safari")) browser = "Safari";
+
+    let os = "Unknown";
+    if (ua.includes("Windows")) os = "Windows";
+    else if (ua.includes("Mac")) os = "macOS";
+    else if (ua.includes("Linux")) os = "Linux";
+    else if (ua.includes("Android")) os = "Android";
+    else if (ua.includes("iPhone")) os = "iPhone";
+
+    let device = "Desktop";
+    if (/Android|iPhone|iPad|Mobile/i.test(ua))
+      device = "Mobile";
+
+    const language = navigator.language;
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const screenSize = `${screen.width}x${screen.height}`;
+    const referrer = document.referrer || "Direct";
+
     const res = await fetch(
-      "https://pbsnwnnnwtpghsowxzko.supabase.co/rest/v1/visits",
+      "https://YOUR_PROJECT.supabase.co/rest/v1/visits",
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "apikey": "sb_publishable_wwUGfLKo9-ufKx-yhZW-JA_TDF9vbIq",
-          "Authorization": "Bearer sb_publishable_wwUGfLKo9-ufKx-yhZW-JA_TDF9vbIq",
+          "apikey": "YOUR_PUBLISHABLE_KEY",
+          "Authorization": "Bearer YOUR_PUBLISHABLE_KEY",
           "Prefer": "return=minimal"
         },
         body: JSON.stringify({
-          ip: data.ip,
-          city: data.city,
-          country: data.country_name
+          ip: ip.ip,
+          city: ip.city,
+          country: ip.country_name,
+          browser: browser,
+          os: os,
+          device: device,
+          language: language,
+          timezone: timezone,
+          screen: screenSize,
+          referrer: referrer
         })
       }
     );
 
     if (!res.ok) {
-      console.error("Supabase insert failed:", await res.text());
+      console.error(await res.text());
     } else {
-      console.log("Visit logged successfully.");
+      console.log("Visit logged.");
     }
 
-  } catch (err) {
-    console.error("Tracking error:", err);
+  } catch (e) {
+    console.error(e);
   }
 })();
 </script>
-
 </body>
 </html>
